@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { freshState } from '../src/demoData';
-import { addressStatus, allChecks, bidTotals, blockingCount, distanceText, openChecks, stepTiles, upcomingMaterials } from '../src/rules';
+import { addressStatus, restorationOf, allChecks, bidTotals, blockingCount, distanceText, openChecks, stepTiles, upcomingMaterials } from '../src/rules';
 import type { AppState, Photo } from '../src/types';
 
 const photo = (addressId: string, spot: Photo['spot'], label?: Photo['label']): Photo => ({
@@ -20,6 +20,7 @@ function complete(st: AppState, id: string) {
       private: { material: 'Copper', magnet: "Doesn't stick", inchesPastFitting: 24 },
     },
     skips: {},
+    restoration: [],
   };
 }
 
@@ -119,4 +120,18 @@ test('upcoming materials use only contractor findings, lead/galvanized, not done
   assert.equal(rows.length, 2);
   st.contractor.a10.doneAt = 'x';
   assert.equal(upcomingMaterials(st).rows.length, 1);
+});
+
+test('restoration must be answered before submit; "No" counts as an answer', () => {
+  const st = freshState();
+  const id = st.addresses[0].id;
+  complete(st, id);
+  delete st.inspections[id].restoration;
+  assert.equal(blockingCount(st, id), 1);
+  st.inspections[id].restoration = [];
+  assert.equal(blockingCount(st, id), 0);
+  assert.deepEqual(restorationOf(st, id), []);
+  st.inspections[id].restoration = ['Concrete', 'Asphalt'];
+  assert.equal(blockingCount(st, id), 0);
+  assert.deepEqual(restorationOf(st, id), ['Concrete', 'Asphalt']);
 });

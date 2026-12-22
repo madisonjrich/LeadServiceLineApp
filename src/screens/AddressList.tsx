@@ -3,13 +3,13 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, TextInput, View } from 'react-native';
 import { useHere } from '../location';
 import { useNav } from '../nav';
-import { addressStatus, addressText, distanceM, distanceText, isOpen } from '../rules';
+import { addressStatus, addressText, distanceM, distanceText, isOpen, restorationOf } from '../rules';
 import { useStore } from '../store';
 import { C, F, S } from '../theme';
 import { Chip, Row, Screen, T } from '../ui/parts';
 import { StatusTag } from '../ui/StatusTag';
 
-type Sort = 'near' | 'az' | 'open';
+type Sort = 'near' | 'az' | 'open' | 'restore';
 
 export function AddressList({ pick }: { pick?: 'inspect' }) {
   const { st } = useStore();
@@ -19,10 +19,11 @@ export function AddressList({ pick }: { pick?: 'inspect' }) {
   const [q, setQ] = useState('');
 
   const rows = useMemo(() => {
-    let list = st.addresses.map((a) => ({ a, s: addressStatus(st, a), d: distanceM(a, here) }));
+    let list = st.addresses.map((a) => ({ a, s: addressStatus(st, a), d: distanceM(a, here), r: restorationOf(st, a.id) }));
     const qq = q.trim().toLowerCase();
     if (qq) list = list.filter((r) => (addressText(r.a) + ' ' + r.a.serviceId).toLowerCase().includes(qq));
     if (sort === 'open') list = list.filter((r) => isOpen(r.s));
+    if (sort === 'restore') list = list.filter((r) => r.r.length > 0);
     if (sort === 'az') list.sort((x, y) => x.a.street.localeCompare(y.a.street) || x.a.number - y.a.number);
     else list.sort((x, y) => x.d - y.d);
     return list;
@@ -41,6 +42,7 @@ export function AddressList({ pick }: { pick?: 'inspect' }) {
         <Chip label="Nearest" on={sort === 'near'} onPress={() => setSort('near')} style={{ flex: 1 }} />
         <Chip label="A to Z" on={sort === 'az'} onPress={() => setSort('az')} style={{ flex: 1 }} />
         <Chip label="Open only" on={sort === 'open'} onPress={() => setSort('open')} style={{ flex: 1.2 }} />
+        <Chip label="Needs restoration" on={sort === 'restore'} onPress={() => setSort('restore')} style={{ width: '100%' }} />
       </Row>
       <FlatList
         style={{ flex: 1 }}
@@ -62,6 +64,7 @@ export function AddressList({ pick }: { pick?: 'inspect' }) {
               <StatusTag s={r.s} />
               <T size={15} color={C.soft}>{r.a.serviceId}</T>
             </View>
+            {r.r.length ? <T b size={15} color={C.amber}>{`Restore: ${r.r.join(', ')}`}</T> : null}
           </Pressable>
         )}
       />

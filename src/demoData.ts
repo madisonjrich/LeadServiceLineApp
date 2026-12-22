@@ -79,6 +79,7 @@ export function freshState(): AppState {
         private: { material: 'Lead', magnet: "Doesn't stick", inchesPastFitting: 24, spliceSeen: false },
       },
       skips: { context: 'Demo record', publicPhotos: 'Demo record', privatePhotos: 'Demo record' },
+      restoration: ['Lawn', 'Concrete'],
       startedAt: daysAgo(5, 9),
       submittedAt: daysAgo(5, 11),
     },

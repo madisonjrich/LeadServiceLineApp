@@ -52,8 +52,13 @@ export interface Address {
   needsReturn?: string; // reason, if the inspector must come back
 }
 
+/** Surfaces the dig disturbed, so the address can be found later for restoration. */
+export type Surface = 'Lawn' | 'Concrete' | 'Asphalt' | 'Pavers' | 'Other';
+
 export interface Inspection {
   findings: Partial<Record<PointId, PointFinding>>;
+  /** Picked at submit. [] = no restoration needed; missing = not answered yet. */
+  restoration?: Surface[];
   /** Checklist items skipped at submit, with the reason picked. */
   skips: Record<string, string>;
   startedAt?: string;

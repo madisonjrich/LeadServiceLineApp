@@ -9,6 +9,7 @@ import { useStore } from '../store';
 import { C } from '../theme';
 import { Icon } from '../ui/Icon';
 import { Btn, Chip, Row, Screen, T } from '../ui/parts';
+import { RestorationPicker } from '../ui/RestorationPicker';
 
 export function Submit({ id }: { id: string }) {
   const { st, update } = useStore();
@@ -19,9 +20,12 @@ export function Submit({ id }: { id: string }) {
   const open = openChecks(st, id);
   const skipped = allChecks(st, id).filter((c) => st.inspections[id]?.skips[c.key]);
   const left = open.filter((c) => c.required).length;
+  const others = open.filter((c) => c.spot !== 'restoration');
 
   const fix = (c: CheckItem) =>
-    c.spot === 'photos' ? go({ name: 'photos', id }) : c.spot === 'context' ? go({ name: 'camera', id, spot: 'context' }) : go({ name: 'point', id, spot: c.spot });
+    c.spot === 'restoration'
+      ? undefined
+      : c.spot === 'photos' ? go({ name: 'photos', id }) : c.spot === 'context' ? go({ name: 'camera', id, spot: 'context' }) : go({ name: 'point', id, spot: c.spot });
 
   const skip = (key: string, reason: string) => {
     update((d) => {
@@ -64,9 +68,10 @@ export function Submit({ id }: { id: string }) {
           <T b size={19} color={C.green}>Everything is in. Ready to submit.</T>
         </Row>
       ) : (
-        <T b size={18}>{left ? 'Fix or skip each red item.' : 'Only bonus items left.'}</T>
+        <T b size={18}>{left ? 'Answer or skip each red item.' : 'Only bonus items left.'}</T>
       )}
-      {open.map((c) => (
+      <RestorationPicker id={id} />
+      {open.filter((c) => c.spot !== 'restoration').map((c) => (
         <View key={c.key} style={{ borderWidth: 2, borderColor: c.required ? C.red : C.faint, borderRadius: 14, padding: 12, gap: 10 }}>
           <Row style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
             {c.required ? <Icon name="warn" size={22} color={C.red} /> : null}

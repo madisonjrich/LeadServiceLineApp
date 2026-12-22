@@ -26,6 +26,9 @@ export function addressStatus(st: AppState, a: Address): Status {
 
 export const isOpen = (s: Status) => s !== 'Done' && s !== 'Closed with exception';
 
+/** Surfaces still to restore at this address (empty if none marked). */
+export const restorationOf = (st: AppState, addressId: string) => st.inspections[addressId]?.restoration ?? [];
+
 export const photosAt = (st: AppState, addressId: string, spot?: PhotoSpot): Photo[] =>
   st.photos.filter((p) => p.addressId === addressId && (spot === undefined || p.spot === spot));
 
@@ -53,7 +56,7 @@ export function addressLatLon(st: AppState, a: Address) {
 export interface CheckItem {
   key: string; // also the key used when skipped
   text: string;
-  spot: PhotoSpot | 'photos';
+  spot: PhotoSpot | 'photos' | 'restoration';
   required: boolean; // false = bonus, shown but never blocks submit
 }
 
@@ -93,6 +96,8 @@ export function allChecks(st: AppState, addressId: string): CheckItem[] {
       out.push({ key: p.id + 'Mag', text: `${name}: ${f.material.toLowerCase()}, but magnet sticks`, spot: p.id, required: true });
   }
   const unlabeled = photosAt(st, addressId).filter((p) => !p.label || !p.spot).length;
+  if (!ins?.restoration)
+    out.push({ key: 'restoration', text: 'Restoration needed? Not answered', spot: 'restoration', required: true });
   if (unlabeled > 0)
     out.push({ key: 'labels', text: `${unlabeled} photo${unlabeled > 1 ? 's have' : ' has'} no label`, spot: 'photos', required: true });
   return out;

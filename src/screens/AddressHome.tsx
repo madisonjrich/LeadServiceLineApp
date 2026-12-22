@@ -2,7 +2,7 @@
 // Any tile can be tapped in any order; nothing pops up while working.
 import { View } from 'react-native';
 import { useNav } from '../nav';
-import { addressStatus, addressText, photosAt, stepTiles } from '../rules';
+import { addressStatus, addressText, photosAt, restorationOf, stepTiles } from '../rules';
 import { useStore } from '../store';
 import { C } from '../theme';
 import { Btn, Row, Screen, T } from '../ui/parts';
@@ -45,6 +45,7 @@ export function AddressHome({ id }: { id: string }) {
       <View style={{ gap: 4, marginTop: -8 }}>
         <T size={16} color={C.soft}>{`${a.serviceId} · ${consent ? 'Consent on file' : 'No consent on file'}`}</T>
         <T size={16} color={C.soft}>{`Records say: ${a.recordMaterial}`}</T>
+        {restorationOf(st, id).length ? <T b size={16} color={C.amber}>{`Restoration needed: ${restorationOf(st, id).join(', ')}`}</T> : null}
       </View>
       {closed ? (
         <View style={{ gap: 10 }}>

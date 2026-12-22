@@ -19,7 +19,8 @@ Built with Expo SDK 58 (React Native 0.88), opened on the phone with the free
 | Camera | Address + spot shown on screen, HOME arrow, "turn phone sideways" hint |
 | After each photo | Optional one-tap label; photo saved twice: original + copy with a black data band burned in (address, service ID, spot, GPS, time, inspector, photo fingerprint) |
 | Photos | Every photo for the address; fix a spot or label and the stamp is redrawn |
-| Review and submit | The only place missing items show. Fix it now, or skip with a one-tap reason. Close with exception |
+| Review and submit | The only place missing items show. Fix it now, or skip with a one-tap reason. "Restoration needed?": one tap for No, or tap each surface (lawn, concrete, asphalt, pavers, other). Close with exception |
+| Needs restoration | Address list filter and tag for addresses marked for restoration |
 | Customers | Tick addresses on a street, then one tap logs "Letter sent" etc. for each |
 | Daily report | Today's addresses with draft quantities, notes by category, bid-item bars with 80% / 100% warnings, tap to sign (then locked) |
 | Contractor (Switch job → Contractor) | Orange Replacement band, 4 steps, its own quantities, "Upcoming materials" from its own findings only |
